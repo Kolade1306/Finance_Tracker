@@ -1,3 +1,13 @@
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+
+from auth import login
+if not login():
+    st.stop()
+
+
 from database import (
     create_table,
     insert_transaction,
@@ -5,10 +15,6 @@ from database import (
     delete_transaction,
     clear_all_transactions
 )
-
-import pandas as pd
-import plotly.express as px
-import plotly.graph_objects as go
 
 
 create_table()
@@ -19,14 +25,10 @@ create_table()
 # st.title("Main Page")
 # st.write("Welcome to the main page of the Streamlit app.")
 
-
-
 # st.page_link("pages/python.py", label="Go to Python Page")
 # st.page_link("pages/java.py", label="Go to Java Page")
 # st.page_link("pages/css.py", label="Go to CSS Page")
 # st.page_link("pages/html.py", label="Go to HTML Page")
-
-import streamlit as st
 
 # Page config
 st.set_page_config(
@@ -351,4 +353,10 @@ with st.sidebar.expander("⚠️ Delete All Transactions", expanded=False):
         st.success("All transactions cleared!")
         st.experimental_rerun()
 
+st.sidebar.button(
+    "🚪 Logout",
+    on_click=lambda: st.session_state.update({"authenticated": False})
+)
+if not st.session_state.get("authenticated", False):
+    st.rerun()
 
