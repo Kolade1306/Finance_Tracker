@@ -74,11 +74,11 @@ if page == "➕ Add Transaction":
             st.error("Please enter a valid amount and category.")
         else:
             insert_transaction(
-                transaction_type,
-                amount,
-                category,
+                str(date),
                 description,
-                str(date)
+                category,
+                transaction_type,
+                amount
             )
             st.success("Transaction saved successfully!")
             # st.experimental_rerun()
@@ -132,8 +132,8 @@ elif page == "📊 Dashboard":
         # =========================
         # Metrics
         # =========================
-        total_income = filtered_df[filtered_df["type"] == "Income"]["amount"].sum()
-        total_expense = filtered_df[filtered_df["type"] == "Expense"]["amount"].sum()
+        total_income = filtered_df[filtered_df["transaction_type"] == "Income"]["amount"].sum()
+        total_expense = filtered_df[filtered_df["transaction_type"] == "Expense"]["amount"].sum()
         savings = total_income - total_expense
 
         c1, c2, c3 = st.columns(3)
@@ -188,8 +188,8 @@ elif page == "📈 Analytics":
         df["date"] = pd.to_datetime(df["date"])
 
         # Optional: filter by month/year if you want consistency
-        income_total = df[df["type"] == "Income"]["amount"].sum()
-        expense_total = df[df["type"] == "Expense"]["amount"].sum()
+        income_total = df[df["transaction_type"] == "Income"]["amount"].sum()
+        expense_total = df[df["transaction_type"] == "Expense"]["amount"].sum()
         net_balance = income_total - expense_total
 
         waterfall_fig = go.Figure(go.Waterfall(
@@ -225,7 +225,7 @@ elif page == "📈 Analytics":
         # Data Preparation
         # =========================
         df["date"] = pd.to_datetime(df["date"])
-        expense_df = df[df["type"] == "Expense"].copy()
+        expense_df = df[df["transaction_type"] == "Expense"].copy()
 
         if expense_df.empty:
             st.info("No expense data yet.")
@@ -351,7 +351,8 @@ with st.sidebar.expander("⚠️ Delete All Transactions", expanded=False):
     if st.button("🗑 Clear All Transactions"):
         clear_all_transactions()
         st.success("All transactions cleared!")
-        st.experimental_rerun()
+        st.rerun()
+
 
 st.sidebar.button(
     "🚪 Logout",

@@ -20,7 +20,7 @@ def create_table():
         date DATE NOT NULL,
         description TEXT,
         category TEXT,
-        type TEXT CHECK (type IN ('Income', 'Expense')),
+        transaction_type TEXT CHECK (transaction_type IN ('Income', 'Expense')),
         amount NUMERIC NOT NULL
     );
     """
@@ -34,12 +34,18 @@ def create_table():
 
 def insert_transaction(date, description, category, type_, amount):
     query = """
-    INSERT INTO transactions (date, description, category, type, amount)
+    INSERT INTO transactions (date, description, category, transaction_type, amount)
     VALUES (%s, %s, %s, %s, %s);
     """
+    # query = """
+    # INSERT INTO transactions (date, description, category, transaction_type, amount)
+    # VALUES (%s, %s, %s, %s, %s);
+    # """
+
     conn = get_connection()
     cur = conn.cursor()
     cur.execute(query, (date, description, category, type_, amount))
+    # cur.execute(query,(date, description, category, type_, amount))
     conn.commit()
     cur.close()
     conn.close()
